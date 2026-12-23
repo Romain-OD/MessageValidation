@@ -1,6 +1,6 @@
 # MessageValidation.Kafka
 
-[Confluent Kafka](https://github.com/confluentinc/confluent-kafka-dotnet) transport adapter for the [MessageValidation](../MessageValidation/README.md) pipeline — automatically feed incoming Kafka messages into the validation pipeline with a single line of code.
+[Confluent Kafka](https://github.com/confluentinc/confluent-kafka-dotnet) transport adapter for the [MessageValidation](https://github.com/Romain-OD/MessageValidation) pipeline â€” automatically feed incoming Kafka messages into the validation pipeline with a single line of code.
 
 ## Installation
 
@@ -10,7 +10,7 @@ dotnet add package MessageValidation.Kafka
 
 ## Quick Start
 
-### Option A — Extension method on `IConsumer<string, byte[]>`
+### Option A â€” Extension method on `IConsumer<string, byte[]>`
 
 Wire the pipeline directly onto an existing Confluent consumer:
 
@@ -27,11 +27,11 @@ var config = new ConsumerConfig
 using var consumer = new ConsumerBuilder<string, byte[]>(config).Build();
 var pipeline = serviceProvider.GetRequiredService<IMessageValidationPipeline>();
 
-// Subscribe and start the consume loop — all messages go through the validation pipeline
+// Subscribe and start the consume loop â€” all messages go through the validation pipeline
 await consumer.StartConsuming(pipeline, topics: ["sensors.temperature"], ct);
 ```
 
-### Option B — DI registration
+### Option B â€” DI registration
 
 Let the DI container create and configure the consumer automatically:
 
@@ -90,7 +90,7 @@ public class TemperatureHandler : IMessageHandler<TemperatureReading>
     {
         var partition = context.Metadata["kafka.partition"];
         var offset = context.Metadata["kafka.offset"];
-        Console.WriteLine($"[partition={partition} offset={offset}] Sensor {message.SensorId}: {message.Value}°C");
+        Console.WriteLine($"[partition={partition} offset={offset}] Sensor {message.SensorId}: {message.Value}Â°C");
         return Task.CompletedTask;
     }
 }
@@ -119,22 +119,22 @@ Registers a singleton `ConsumerConfig` and a singleton `IConsumer<string, byte[]
 The adapter feeds the **raw `byte[]`** from Kafka directly into `IMessageDeserializer`. This works seamlessly for JSON. However, Confluent producers using Schema Registry embed a **wire-format prefix** before the actual encoded payload:
 
 ```
-[0x00] [schema ID — 4 bytes, big-endian] [encoded payload]
+[0x00] [schema ID â€” 4 bytes, big-endian] [encoded payload]
 ```
 
 For Protobuf there is an additional message-index byte (`0x00` for the first/only message type):
 
 ```
-[0x00] [schema ID — 4 bytes] [0x00 message index] [protobuf bytes]
+[0x00] [schema ID â€” 4 bytes] [0x00 message index] [protobuf bytes]
 ```
 
-Your `IMessageDeserializer` receives these prefixed bytes as-is. The solution is a custom deserializer per format — no change to the adapter is required.
+Your `IMessageDeserializer` receives these prefixed bytes as-is. The solution is a custom deserializer per format â€” no change to the adapter is required.
 
 ---
 
 ### JSON (no challenge)
 
-Raw bytes are UTF-8 JSON — the standard `JsonMessageDeserializer` works without any changes.
+Raw bytes are UTF-8 JSON â€” the standard `JsonMessageDeserializer` works without any changes.
 
 ```csharp
 public class JsonMessageDeserializer : IMessageDeserializer
@@ -147,7 +147,7 @@ public class JsonMessageDeserializer : IMessageDeserializer
 
 ---
 
-### Protobuf — strip the Confluent prefix
+### Protobuf â€” strip the Confluent prefix
 
 The Protobuf schema is baked into the generated class, so **no Schema Registry call is needed at runtime**. Strip the wire-format prefix and call `Google.Protobuf` directly:
 
@@ -178,7 +178,7 @@ builder.Services.AddMessageDeserializer<ProtobufMessageDeserializer>();
 
 ---
 
-### Avro — Schema Registry required
+### Avro â€” Schema Registry required
 
 The Avro binary format is **schema-dependent**: the schema is NOT included in the payload. The schema must be fetched by ID from the Schema Registry to decode it. This is the key challenge.
 
@@ -198,7 +198,7 @@ using Confluent.SchemaRegistry.Serdes;
 
 public class AvroMessageDeserializer(ISchemaRegistryClient schemaRegistry) : IMessageDeserializer
 {
-    // Cache per type — avoids creating a new deserializer (and Schema Registry round-trip) per message
+    // Cache per type â€” avoids creating a new deserializer (and Schema Registry round-trip) per message
     private readonly ConcurrentDictionary<Type, object> _deserializers = new();
 
     public object Deserialize(byte[] payload, Type targetType)
@@ -234,10 +234,10 @@ builder.Services.AddMessageDeserializer<AvroMessageDeserializer>();
 
 ## Requirements
 
-- .NET 8.0+ (targets `net8.0` and `net10.0`)
+- **Supported frameworks:** .NET Standard 2.0 (.NET Framework 4.6.2+, .NET Core 2.0+, Mono, Xamarin, Unity), .NET 8 and .NET 10
 - [MessageValidation](https://www.nuget.org/packages/MessageValidation) core package
 - [Confluent.Kafka](https://www.nuget.org/packages/Confluent.Kafka) 2+
 
 ## License
 
-[MIT](../LICENSE)
+[MIT](https://github.com/Romain-OD/MessageValidation/blob/main/LICENSE)

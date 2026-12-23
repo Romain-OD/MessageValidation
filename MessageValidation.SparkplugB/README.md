@@ -1,6 +1,6 @@
-﻿# MessageValidation.SparkplugB
+# MessageValidation.SparkplugB
 
-[Eclipse Sparkplug B](https://sparkplug.eclipse.org/) validator for the [MessageValidation](../README.md) pipeline. It parses `spBv1.0` topics and Protocol Buffers payloads, then rejects messages that break the spec before they reach your handlers.
+[Eclipse Sparkplug B](https://sparkplug.eclipse.org/) validator for the [MessageValidation](https://github.com/Romain-OD/MessageValidation) pipeline. It parses `spBv1.0` topics and Protocol Buffers payloads, then rejects messages that break the spec before they reach your handlers.
 
 ## Installation
 
@@ -84,4 +84,14 @@ State is held in memory per process. If several consumers share the same edge no
 - `AddSparkplugBValidation()` registers a fallback `IMessageDeserializer` if you haven't registered one, so Sparkplug-only apps don't need a JSON deserializer.
 - `Proto/sparkplug_b.proto` comes from [Eclipse Tahu](https://github.com/eclipse-tahu/tahu) and is licensed under EPL-2.0 (only a `csharp_namespace` option was added). The rest of the package is MIT.
 
-See [`examples/MessageValidation.SparkplugB.Example`](../examples/MessageValidation.SparkplugB.Example) for a runnable worker.
+See [`examples/MessageValidation.SparkplugB.Example`](https://github.com/Romain-OD/MessageValidation/tree/main/examples/MessageValidation.SparkplugB.Example) for a runnable worker.
+
+## Requirements
+
+- **Supported frameworks:** .NET Standard 2.0 (.NET Framework 4.6.2+, .NET Core 2.0+, Mono, Xamarin, Unity), .NET 8 and .NET 10
+- [MessageValidation](https://www.nuget.org/packages/MessageValidation) core package
+- An MQTT transport adapter such as [MessageValidation.MqttNet](https://www.nuget.org/packages/MessageValidation.MqttNet) (.NET 8+)
+
+## License
+
+[MIT](https://github.com/Romain-OD/MessageValidation/blob/main/LICENSE), except `Proto/sparkplug_b.proto` (EPL-2.0, see Notes above).

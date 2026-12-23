@@ -34,3 +34,18 @@ jobs:
 
       - name: Pack (validate packages)
         run: dotnet pack MessageValidation.slnx --configuration Release --no-build --output ./nupkgs
+
+  netfx:
+    # Runs the core tests on .NET Framework 4.8.1 against the netstandard2.0 asset.
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test on .NET Framework
+        run: dotnet test MessageValidation.Tests/MessageValidation.Tests.csproj --configuration Release --framework net481

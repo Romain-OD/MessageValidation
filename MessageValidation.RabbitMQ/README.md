@@ -1,6 +1,6 @@
 # MessageValidation.RabbitMQ
 
-[RabbitMQ](https://www.rabbitmq.com/) transport adapter for the [MessageValidation](../MessageValidation/README.md) pipeline — automatically feed incoming RabbitMQ messages into the validation pipeline with a single line of code.
+[RabbitMQ](https://www.rabbitmq.com/) transport adapter for the [MessageValidation](https://github.com/Romain-OD/MessageValidation) pipeline â€” automatically feed incoming RabbitMQ messages into the validation pipeline with a single line of code.
 
 ## Installation
 
@@ -10,7 +10,7 @@ dotnet add package MessageValidation.RabbitMQ
 
 ## Quick Start
 
-### Option A — Extension method on `IChannel`
+### Option A â€” Extension method on `IChannel`
 
 Wire the pipeline directly onto an existing RabbitMQ channel:
 
@@ -24,11 +24,11 @@ var channel = await connection.CreateChannelAsync();
 
 var pipeline = serviceProvider.GetRequiredService<IMessageValidationPipeline>();
 
-// One line — all consumed messages now go through the validation pipeline
+// One line â€” all consumed messages now go through the validation pipeline
 var consumerTag = await channel.UseMessageValidation(pipeline, queue: "sensor-readings");
 ```
 
-### Option B — DI registration
+### Option B â€” DI registration
 
 Register the RabbitMQ connection factory via DI:
 
@@ -99,7 +99,7 @@ public class TemperatureHandler : IMessageHandler<TemperatureReading>
         TemperatureReading message, MessageContext context, CancellationToken ct = default)
     {
         var routingKey = context.Metadata["rabbitmq.routingKey"];
-        Console.WriteLine($"[{routingKey}] Sensor {message.SensorId}: {message.Value}°C");
+        Console.WriteLine($"[{routingKey}] Sensor {message.SensorId}: {message.Value}Â°C");
         return Task.CompletedTask;
     }
 }
@@ -117,10 +117,10 @@ Registers a `ConnectionFactory` and singleton `IConnection` in the DI container.
 
 ## Requirements
 
-- .NET 8.0+ (targets `net8.0` and `net10.0`)
+- **Supported frameworks:** .NET Standard 2.0 (.NET Framework 4.6.2+, .NET Core 2.0+, Mono, Xamarin, Unity), .NET 8 and .NET 10
 - [MessageValidation](https://www.nuget.org/packages/MessageValidation) core package
 - [RabbitMQ.Client](https://www.nuget.org/packages/RabbitMQ.Client) 7+
 
 ## License
 
-[MIT](../LICENSE)
+[MIT](https://github.com/Romain-OD/MessageValidation/blob/main/LICENSE)

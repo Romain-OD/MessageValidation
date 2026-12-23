@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
     <PackageId>MessageValidation.AzureEventHubs</PackageId>
     <Description>Azure Event Hubs transport adapter for the MessageValidation pipeline — wire an EventProcessorClient or EventHubConsumerClient into the pipeline so every received event is automatically deserialized, validated, and dispatched. Includes partition, sequence number, offset, and application properties metadata.</Description>
     <PackageTags>messaging;validation;message-validation;azure;azure-event-hubs;eventhubs;event-streaming;pipeline;consumer;middleware;microservices;event-driven;dotnet;kafka-compatible;telemetry</PackageTags>

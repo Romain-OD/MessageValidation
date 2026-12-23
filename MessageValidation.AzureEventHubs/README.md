@@ -1,6 +1,6 @@
-﻿# MessageValidation.AzureEventHubs
+# MessageValidation.AzureEventHubs
 
-[Azure Event Hubs](https://learn.microsoft.com/azure/event-hubs/) transport adapter for the [MessageValidation](../MessageValidation/README.md) pipeline — automatically feed incoming Event Hubs events into the validation pipeline with a single line of code.
+[Azure Event Hubs](https://learn.microsoft.com/azure/event-hubs/) transport adapter for the [MessageValidation](https://github.com/Romain-OD/MessageValidation) pipeline — automatically feed incoming Event Hubs events into the validation pipeline with a single line of code.
 
 Works with the official [`Azure.Messaging.EventHubs`](https://www.nuget.org/packages/Azure.Messaging.EventHubs) SDK. Supports both the high-level `EventProcessorClient` (production-grade — partition ownership + checkpointing) and the low-level `EventHubConsumerClient` (single-process, no checkpoints — great for dev/test).
 
@@ -167,11 +167,11 @@ Same, but using passwordless auth.
 
 ## Requirements
 
-- .NET 8.0+ (targets `net8.0` and `net10.0`)
+- **Supported frameworks:** .NET Standard 2.0 (.NET Framework 4.6.2+, .NET Core 2.0+, Mono, Xamarin, Unity), .NET 8 and .NET 10
 - [MessageValidation](https://www.nuget.org/packages/MessageValidation) core package
 - [Azure.Messaging.EventHubs](https://www.nuget.org/packages/Azure.Messaging.EventHubs) 5+
 - [Azure.Messaging.EventHubs.Processor](https://www.nuget.org/packages/Azure.Messaging.EventHubs.Processor) 5+ (for `EventProcessorClient`)
 
 ## License
 
-[MIT](../LICENSE)
+[MIT](https://github.com/Romain-OD/MessageValidation/blob/main/LICENSE)

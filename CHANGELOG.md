@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-All 10 packages are co-versioned and released together. Each entry notes which
+All 12 packages are co-versioned and released together. Each entry notes which
 package(s) a change affects; a package whose only change is the shared version
 bump is listed under **Version bump only**.
 
@@ -18,11 +18,28 @@ bump is listed under **Version bump only**.
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-23
+
 ### Added
+
+- Multi-targeting: packages now target `netstandard2.0`, `net8.0` and
+  `net10.0`, so they run on .NET Framework 4.6.2+, .NET Core 2.0+,
+  .NET 5–11, Mono, Xamarin and Unity. `MessageValidation.FluentValidation`
+  (FluentValidation 12), `MessageValidation.ImmediateValidations` and
+  `MessageValidation.MqttNet` stay on .NET 8+ because their dependencies
+  require it. *(affects: all packages)*
+- CI runs the core test suite on .NET Framework 4.8.1 (Windows) against the
+  `netstandard2.0` asset.
 - `examples/`: one runnable example per NuGet package (12), sharing a `Demo` helper that exits 0/1 so each doubles as a smoke test.
 - `examples/compose.yaml` + `run-all.ps1`: run every example against real brokers and the Azure emulators in podman or docker.
 
 ### Changed
+
+- README rewrite: supported-platforms matrix, packages table with NuGet
+  badges and target frameworks, shorter quick start, and absolute links so
+  the package readmes render correctly on nuget.org. *(affects: all packages)*
+- `MessageValidation.MqttNet` README: samples updated to the MQTTnet 5 API
+  (`MqttClientFactory`, `MqttServerFactory`, `IMessageValidationPipeline`).
 - `Example.ImmediateValidation` moved to `examples/MessageValidation.ImmediateValidations.Example`.
 
 ## [2.2.0] - 2026-11-16
@@ -96,7 +113,8 @@ bump is listed under **Version bump only**.
   `MessageValidation.Kafka`, and `MessageValidation.AzureServiceBus` carry no
   functional change beyond tracking the core 2.0.0 release.
 
-[Unreleased]: https://github.com/Romain-OD/MessageValidation/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/Romain-OD/MessageValidation/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/Romain-OD/MessageValidation/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/Romain-OD/MessageValidation/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/Romain-OD/MessageValidation/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/Romain-OD/MessageValidation/compare/v1.1.0...v2.0.0

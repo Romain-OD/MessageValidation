@@ -32,7 +32,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<INatsConnection>(_ =>
         {
             var opts = NatsOpts.Default;
-            if (!string.IsNullOrEmpty(url))
+            if (url is { Length: > 0 })
             {
                 opts = opts with { Url = url };
             }

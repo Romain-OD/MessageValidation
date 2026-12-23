@@ -1,6 +1,6 @@
 # MessageValidation.AzureServiceBus
 
-[Azure Service Bus](https://learn.microsoft.com/azure/service-bus-messaging/) transport adapter for the [MessageValidation](../MessageValidation/README.md) pipeline — automatically feed incoming Service Bus messages into the validation pipeline with a single line of code.
+[Azure Service Bus](https://learn.microsoft.com/azure/service-bus-messaging/) transport adapter for the [MessageValidation](https://github.com/Romain-OD/MessageValidation) pipeline â€” automatically feed incoming Service Bus messages into the validation pipeline with a single line of code.
 
 Works with the official [`Azure.Messaging.ServiceBus`](https://www.nuget.org/packages/Azure.Messaging.ServiceBus) SDK. Supports both `ServiceBusProcessor` (queues and subscriptions) and `ServiceBusSessionProcessor` (FIFO / session-enabled entities).
 
@@ -12,7 +12,7 @@ dotnet add package MessageValidation.AzureServiceBus
 
 ## Quick Start
 
-### Option A — Extension method on `ServiceBusProcessor`
+### Option A â€” Extension method on `ServiceBusProcessor`
 
 Wire the pipeline directly onto an existing processor:
 
@@ -35,7 +35,7 @@ processor.UseMessageValidation(pipeline);
 await processor.StartProcessingAsync();
 ```
 
-### Option B — DI registration
+### Option B â€” DI registration
 
 Let the DI container create the `ServiceBusClient`:
 
@@ -87,7 +87,7 @@ public class OrdersWorker(
 }
 ```
 
-### Option C — Passwordless auth (`TokenCredential`)
+### Option C â€” Passwordless auth (`TokenCredential`)
 
 ```csharp
 using Azure.Identity;
@@ -109,8 +109,8 @@ await sessionProcessor.StartProcessingAsync();
 
 The adapter resolves `MessageContext.Source` using the following rule:
 
-1. If `ServiceBusReceivedMessage.Subject` (a.k.a. `Label`) is set → use it.
-2. Otherwise → fall back to the processor's `EntityPath` (queue / topic / subscription name).
+1. If `ServiceBusReceivedMessage.Subject` (a.k.a. `Label`) is set â†’ use it.
+2. Otherwise â†’ fall back to the processor's `EntityPath` (queue / topic / subscription name).
 
 This lets you fan-in multiple message types onto a single queue and route each one to the right type via `MapSource<T>("subject-name")`.
 
@@ -150,11 +150,11 @@ public class OrderCreatedHandler : IMessageHandler<OrderCreated>
 
 By default, `ServiceBusProcessor` has `AutoCompleteMessages = true`:
 
-- Pipeline returns normally → message is **completed**.
-- Pipeline throws (e.g., `FailureBehavior.ThrowException`) → message is **abandoned** and retried up to `MaxDeliveryCount`.
-- Message exceeds `MaxDeliveryCount` → Service Bus moves it to the entity's built-in **dead-letter subqueue**.
+- Pipeline returns normally â†’ message is **completed**.
+- Pipeline throws (e.g., `FailureBehavior.ThrowException`) â†’ message is **abandoned** and retried up to `MaxDeliveryCount`.
+- Message exceeds `MaxDeliveryCount` â†’ Service Bus moves it to the entity's built-in **dead-letter subqueue**.
 
-If you prefer explicit settlement, set `AutoCompleteMessages = false` and perform settlement from a custom `IValidationFailureHandler` using the `servicebus.*` metadata — or combine the native Service Bus dead-letter with `FailureBehavior.Log` / `FailureBehavior.Skip`.
+If you prefer explicit settlement, set `AutoCompleteMessages = false` and perform settlement from a custom `IValidationFailureHandler` using the `servicebus.*` metadata â€” or combine the native Service Bus dead-letter with `FailureBehavior.Log` / `FailureBehavior.Skip`.
 
 ## API Reference
 
@@ -180,10 +180,10 @@ Registers a singleton `ServiceBusClient` built from a namespace and a `TokenCred
 
 ## Requirements
 
-- .NET 8.0+ (targets `net8.0` and `net10.0`)
+- **Supported frameworks:** .NET Standard 2.0 (.NET Framework 4.6.2+, .NET Core 2.0+, Mono, Xamarin, Unity), .NET 8 and .NET 10
 - [MessageValidation](https://www.nuget.org/packages/MessageValidation) core package
 - [Azure.Messaging.ServiceBus](https://www.nuget.org/packages/Azure.Messaging.ServiceBus) 7+
 
 ## License
 
-[MIT](../LICENSE)
+[MIT](https://github.com/Romain-OD/MessageValidation/blob/main/LICENSE)

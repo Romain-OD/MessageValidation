@@ -1,6 +1,6 @@
 # MessageValidation.MqttNet
 
-[MQTTnet](https://github.com/dotnet/MQTTnet) transport adapter for the [MessageValidation](../MessageValidation/README.md) pipeline — automatically feed incoming MQTT messages into the validation pipeline with a single line of code.
+[MQTTnet](https://github.com/dotnet/MQTTnet) transport adapter for the [MessageValidation](https://github.com/Romain-OD/MessageValidation) pipeline â€” automatically feed incoming MQTT messages into the validation pipeline with a single line of code.
 
 ## Installation
 
@@ -10,21 +10,19 @@ dotnet add package MessageValidation.MqttNet
 
 ## Quick Start
 
-### Option A — Extension method on `IMqttClient`
+### Option A â€” Extension method on `IMqttClient`
 
 Wire the pipeline directly onto an existing MQTTnet client:
 
 ```csharp
 using MessageValidation.MqttNet;
 using MQTTnet;
-using MQTTnet.Client;
 
-var factory = new MqttFactory();
-var client = factory.CreateMqttClient();
+var client = new MqttClientFactory().CreateMqttClient();
 
-var pipeline = serviceProvider.GetRequiredService<MessageValidationPipeline>();
+var pipeline = serviceProvider.GetRequiredService<IMessageValidationPipeline>();
 
-// One line — all incoming messages now go through the validation pipeline
+// One line â€” all incoming messages now go through the validation pipeline
 client.UseMessageValidation(pipeline);
 
 // Connect and subscribe as usual
@@ -35,7 +33,7 @@ await client.ConnectAsync(new MqttClientOptionsBuilder()
 await client.SubscribeAsync("sensors/+/temperature");
 ```
 
-### Option B — DI registration
+### Option B â€” DI registration
 
 Let the DI container create and configure the client automatically:
 
@@ -87,9 +85,9 @@ var serverOptions = new MqttServerOptionsBuilder()
     .WithDefaultEndpoint()
     .Build();
 
-var server = new MqttFactory().CreateMqttServer(serverOptions);
+var server = new MqttServerFactory().CreateMqttServer(serverOptions);
 
-var pipeline = serviceProvider.GetRequiredService<MessageValidationPipeline>();
+var pipeline = serviceProvider.GetRequiredService<IMessageValidationPipeline>();
 server.UseMessageValidation(pipeline);
 
 await server.StartAsync();
@@ -116,7 +114,7 @@ public class TemperatureHandler : IMessageHandler<TemperatureReading>
         TemperatureReading message, MessageContext context, CancellationToken ct = default)
     {
         var qos = context.Metadata["mqtt.qos"];
-        Console.WriteLine($"[{context.Source}] QoS={qos} — Sensor {message.SensorId}: {message.Value}°C");
+        Console.WriteLine($"[{context.Source}] QoS={qos} â€” Sensor {message.SensorId}: {message.Value}Â°C");
         return Task.CompletedTask;
     }
 }
@@ -124,11 +122,11 @@ public class TemperatureHandler : IMessageHandler<TemperatureReading>
 
 ## API Reference
 
-### `IMqttClient.UseMessageValidation(MessageValidationPipeline pipeline)`
+### `IMqttClient.UseMessageValidation(IMessageValidationPipeline pipeline)`
 
 Hooks the pipeline into the client's `ApplicationMessageReceivedAsync` event. Returns the same `IMqttClient` for chaining.
 
-### `MqttServer.UseMessageValidation(MessageValidationPipeline pipeline)`
+### `MqttServer.UseMessageValidation(IMessageValidationPipeline pipeline)`
 
 Hooks the pipeline into the server's `InterceptingPublishAsync` event. Returns the same `MqttServer` for chaining.
 
@@ -138,10 +136,10 @@ Registers a singleton `IMqttClient` in the DI container with the validation pipe
 
 ## Requirements
 
-- .NET 8.0+ (targets `net8.0` and `net10.0`)
+- **Supported frameworks:** .NET 8+ (targets `net8.0` and `net10.0`)
 - [MessageValidation](https://www.nuget.org/packages/MessageValidation) core package
-- [MQTTnet](https://www.nuget.org/packages/MQTTnet) 4+
+- [MQTTnet](https://www.nuget.org/packages/MQTTnet) 5+
 
 ## License
 
-[MIT](../LICENSE)
+[MIT](https://github.com/Romain-OD/MessageValidation/blob/main/LICENSE)

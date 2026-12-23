@@ -1,6 +1,6 @@
 # MessageValidation.FluentValidation
 
-[FluentValidation](https://docs.fluentvalidation.net/) adapter for the [MessageValidation](../MessageValidation/README.md) pipeline — automatically bridge your existing FluentValidation validators into the protocol-agnostic message validation pipeline.
+[FluentValidation](https://docs.fluentvalidation.net/) adapter for the [MessageValidation](https://github.com/Romain-OD/MessageValidation) pipeline â€” automatically bridge your existing FluentValidation validators into the protocol-agnostic message validation pipeline.
 
 ## Installation
 
@@ -23,7 +23,7 @@ public class TemperatureReading
 
 ### 2. Create a FluentValidation validator
 
-Write a standard FluentValidation `AbstractValidator<T>` — no special base class required:
+Write a standard FluentValidation `AbstractValidator<T>` â€” no special base class required:
 
 ```csharp
 using FluentValidation;
@@ -70,8 +70,8 @@ That's it. The pipeline will now use your `TemperatureReadingValidator` automati
 
 ```
 IMessageValidator<T>
-    └── FluentValidationMessageValidator<T>
-            └── IValidator<T>  (your AbstractValidator<T>)
+    â””â”€â”€ FluentValidationMessageValidator<T>
+            â””â”€â”€ IValidator<T>  (your AbstractValidator<T>)
 ```
 
 ## API Reference
@@ -94,10 +94,10 @@ builder.Services.AddMessageFluentValidation();
 
 ## Requirements
 
-- .NET 8.0+ (targets `net8.0` and `net10.0`)
+- **Supported frameworks:** .NET 8+ (targets `net8.0` and `net10.0`)
 - [MessageValidation](https://www.nuget.org/packages/MessageValidation) core package
-- [FluentValidation](https://www.nuget.org/packages/FluentValidation) 11+
+- [FluentValidation](https://www.nuget.org/packages/FluentValidation) 12+
 
 ## License
 
-[MIT](../LICENSE)
+[MIT](https://github.com/Romain-OD/MessageValidation/blob/main/LICENSE)
