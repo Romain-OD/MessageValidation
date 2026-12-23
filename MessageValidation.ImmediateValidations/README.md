@@ -1,6 +1,6 @@
 # MessageValidation.ImmediateValidations
 
-An **[Immediate.Validations](https://github.com/ImmediatePlatform/Immediate.Validations) adapter** for [MessageValidation](https://github.com/Romain-OD/MessageValidation) — bridge **source-generated, AOT-friendly, zero-reflection** validators into the MessageValidation pipeline.
+An **[Immediate.Validations](https://github.com/ImmediatePlatform/Immediate.Validations) adapter** for [MessageValidation](https://github.com/Romain-OD/MessageValidation) â€” bridge **source-generated, AOT-friendly, zero-reflection** validators into the MessageValidation pipeline.
 
 ## Installation
 
@@ -40,19 +40,19 @@ builder.Services.AddMessageValidation(options =>
 builder.Services.AddMessageImmediateValidations();
 ```
 
-That's it. The pipeline will call the source-generated `TemperatureReading.Validate(...)` static method for every incoming message — no reflection, no DI lookup per validation, AOT- and trim-friendly.
+That's it. The pipeline will call the source-generated `TemperatureReading.Validate(...)` static method for every incoming message â€” no reflection, no DI lookup per validation, AOT- and trim-friendly.
 
 ## Why use this adapter?
 
 | Concern | DataAnnotations / FluentValidation | Immediate.Validations |
 |---|---|---|
-| Reflection at runtime | ✅ Yes | ❌ None |
-| AOT / trim compatibility | ⚠️ Partial | ✅ Full |
-| Errors caught at compile time | ❌ No | ✅ Yes (analyzers + source gen) |
-| Automatic NRT null checks | ❌ No | ✅ Yes |
+| Reflection at runtime | âœ… Yes | âŒ None |
+| AOT / trim compatibility | âš ï¸ Partial | âœ… Full |
+| Errors caught at compile time | âŒ No | âœ… Yes (analyzers + source gen) |
+| Automatic NRT null checks | âŒ No | âœ… Yes |
 
 ## Requirements
 
-- .NET 8.0+ (targets `net8.0` and `net10.0`)
+- **Supported frameworks:** .NET 8+ (targets `net8.0` and `net10.0`)
 - [MessageValidation](https://www.nuget.org/packages/MessageValidation) >= 2.0.0
 - [Immediate.Validations](https://www.nuget.org/packages/Immediate.Validations) >= 3.3.0

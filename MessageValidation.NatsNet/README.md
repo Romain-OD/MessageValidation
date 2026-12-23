@@ -1,6 +1,6 @@
 # MessageValidation.NatsNet
 
-[NATS.Net](https://github.com/nats-io/nats.net) transport adapter for the [MessageValidation](../MessageValidation/README.md) pipeline — automatically feed incoming NATS messages into the validation pipeline with a single line of code.
+[NATS.Net](https://github.com/nats-io/nats.net) transport adapter for the [MessageValidation](https://github.com/Romain-OD/MessageValidation) pipeline â€” automatically feed incoming NATS messages into the validation pipeline with a single line of code.
 
 ## Installation
 
@@ -10,7 +10,7 @@ dotnet add package MessageValidation.NatsNet
 
 ## Quick Start
 
-### Option A — Extension method on `INatsConnection`
+### Option A â€” Extension method on `INatsConnection`
 
 Wire the pipeline directly onto an existing NATS connection:
 
@@ -23,14 +23,14 @@ var connection = client.Connection;
 
 var pipeline = serviceProvider.GetRequiredService<IMessageValidationPipeline>();
 
-// One line — all incoming messages now go through the validation pipeline
+// One line â€” all incoming messages now go through the validation pipeline
 await connection.SubscribeWithMessageValidationAsync(
     subject: "sensors.*.temperature",
     pipeline: pipeline,
     ct: stoppingToken);
 ```
 
-### Option B — DI registration
+### Option B â€” DI registration
 
 Let the DI container create and configure the connection automatically:
 
@@ -98,7 +98,7 @@ public class TemperatureHandler : IMessageHandler<TemperatureReading>
         TemperatureReading message, MessageContext context, CancellationToken ct = default)
     {
         var subject = context.Metadata["nats.subject"];
-        Console.WriteLine($"[{subject}] Sensor {message.SensorId}: {message.Value}°C");
+        Console.WriteLine($"[{subject}] Sensor {message.SensorId}: {message.Value}Â°C");
         return Task.CompletedTask;
     }
 }
@@ -117,10 +117,10 @@ Registers a singleton `INatsConnection` in the DI container.
 
 ## Requirements
 
-- .NET 8.0+ (targets `net8.0` and `net10.0`)
+- **Supported frameworks:** .NET Standard 2.0 (.NET Framework 4.6.2+, .NET Core 2.0+, Mono, Xamarin, Unity), .NET 8 and .NET 10
 - [MessageValidation](https://www.nuget.org/packages/MessageValidation) core package
 - [NATS.Net](https://www.nuget.org/packages/NATS.Net) 2+
 
 ## License
 
-[MIT](../LICENSE)
+[MIT](https://github.com/Romain-OD/MessageValidation/blob/main/LICENSE)

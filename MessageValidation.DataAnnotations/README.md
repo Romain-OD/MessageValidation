@@ -46,5 +46,5 @@ Messages implementing `IValidatableObject` are also supported for cross-property
 
 ## Requirements
 
-- .NET 8.0+ (targets `net8.0` and `net10.0`)
+- **Supported frameworks:** .NET Standard 2.0 (.NET Framework 4.6.2+, .NET Core 2.0+, Mono, Xamarin, Unity), .NET 8 and .NET 10
 - [MessageValidation](https://www.nuget.org/packages/MessageValidation) >= 0.3.0

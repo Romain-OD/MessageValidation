@@ -3,53 +3,102 @@
 [![NuGet](https://img.shields.io/nuget/v/MessageValidation.svg)](https://www.nuget.org/packages/MessageValidation/)
 [![Downloads](https://img.shields.io/nuget/dt/MessageValidation.svg)](https://www.nuget.org/packages/MessageValidation/)
 [![Build](https://github.com/Romain-OD/MessageValidation/actions/workflows/build.yml/badge.svg)](https://github.com/Romain-OD/MessageValidation/actions/workflows/build.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Romain-OD/MessageValidation/blob/main/LICENSE)
 
-A **protocol-agnostic message validation pipeline** for .NET — validate incoming messages from MQTT, RabbitMQ, Kafka, Azure Service Bus, NATS, or any messaging transport with DI integration, pluggable validation, and configurable failure handling.
+**Validate every incoming message before your code touches it, whatever the broker.**
+MessageValidation is a protocol-agnostic pipeline for .NET that turns raw bytes into typed,
+validated messages and dispatches them to your handlers: **deserialize â†’ validate â†’ handle**,
+with configurable failure handling (log, dead-letter, skip, throw, custom). Plug in RabbitMQ,
+Kafka, MQTT, Azure Service Bus, Event Hubs or NATS on one side, and FluentValidation,
+DataAnnotations, Immediate.Validations or an ONNX model on the other. It runs everywhere from
+.NET Framework 4.6.2 to .NET 10, including Native AOT on edge devices.
 
 ## Why?
 
-Every message consumer faces the same challenge: raw bytes arrive, you deserialize them, and then you need to **validate** before processing. This logic is duplicated across every protocol and every project.
+Every consumer does the same thing: bytes arrive, you deserialize them, you check them, then you
+process them or reject them. That code gets copied into every project and every transport, and
+each copy handles bad messages a little differently.
 
-`MessageValidation` extracts this into a single, reusable pipeline:
+MessageValidation puts it in one reusable pipeline:
 
 ```
-Raw bytes → Deserialize → Validate → Handle (or dead-letter / log / skip)
+Transport â”€â”€raw bytesâ”€â”€â–¶ IMessageDeserializer â”€â”€typed messageâ”€â”€â–¶ IMessageValidator<T>
+                                                                    â”‚
+                                    valid â—€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â–¶ invalid
+                                      â”‚                                             â”‚
+                              IMessageHandler<T>                Log / DeadLetter / Skip / Throw / Custom
 ```
 
-The core has **zero opinion** on which messaging library or validation framework you use. Bring your own transport, bring your own validator.
+- **Transport-agnostic:** the same validators and handlers work on any broker.
+- **Validator-agnostic:** bring FluentValidation, DataAnnotations, Immediate.Validations, ONNX, or hand-written rules.
+- **Built on `Microsoft.Extensions.DependencyInjection`:** handlers, validators and middleware come from DI.
+- **Extensible:** an ASP.NET Core-style middleware pipeline (`Use`, `UseMiddleware<T>`, `Map`).
+- **Observable:** `System.Diagnostics.Metrics` counters out of the box.
+- **Small and portable:** trim/Native AOT-compatible core; runs on .NET Framework, .NET Core, Mono, Xamarin and Unity.
 
-## Installation
+## Features
+
+- Source mapping with MQTT-style wildcards (`+`, `#`) from topics, queues, subjects or routing keys to CLR types
+- Five failure behaviors: `Log`, `DeadLetter`, `Skip`, `ThrowException`, `Custom`
+- Dead-letter routing via `IDeadLetterHandler` with a computed destination
+- Composable middleware with branching (`Map`)
+- Transport metadata (partition, offset, delivery count, QoSâ€¦) exposed on `MessageContext.Metadata`
+- Passwordless (`TokenCredential`) auth for the Azure adapters
+- Edge AI: reject anomalous readings on-device with a local ONNX model
+- Industrial IoT: Eclipse Sparkplug B topic, payload and sequence validation
+
+## Supported platforms
+
+
+Packages ship `netstandard2.0`, `net8.0` and `net10.0` assets, so they run on:
+
+| Platform | Versions |
+|---|---|
+| .NET | 5, 6, 7, 8, 9, 10, 11 (optimized `net8.0` / `net10.0` builds) |
+| .NET Core | 2.0+ |
+| .NET Framework | 4.6.2+ |
+| Mono / Xamarin / Unity | any version implementing .NET Standard 2.0 |
+
+Some adapters follow their dependency and require **.NET 8+**: `MessageValidation.FluentValidation`
+(FluentValidation 12), `MessageValidation.ImmediateValidations` and `MessageValidation.MqttNet`.
+See the [packages table](#packages) for each package.
+
+Native AOT and trimming apply to .NET 8+. The samples below use modern C# syntax; on .NET Framework
+or `netstandard2.0` projects, set `<LangVersion>latest</LangVersion>`.
+
+## Packages
+
+Install the core plus **one transport** and **one validator**. Each adapter pulls in the core automatically.
+
+| Package | NuGet | Purpose | Targets |
+|---|---|---|---|
+| [MessageValidation](https://www.nuget.org/packages/MessageValidation/) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.svg)](https://www.nuget.org/packages/MessageValidation/) | Core pipeline and abstractions | netstandard2.0, .NET 8+ |
+| [MessageValidation.RabbitMQ](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.RabbitMQ/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.RabbitMQ.svg)](https://www.nuget.org/packages/MessageValidation.RabbitMQ/) | RabbitMQ consumers (`RabbitMQ.Client` 7) | netstandard2.0, .NET 8+ |
+| [MessageValidation.Kafka](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.Kafka/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.Kafka.svg)](https://www.nuget.org/packages/MessageValidation.Kafka/) | Kafka consumers (`Confluent.Kafka`) | netstandard2.0, .NET 8+ |
+| [MessageValidation.MqttNet](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.MqttNet/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.MqttNet.svg)](https://www.nuget.org/packages/MessageValidation.MqttNet/) | MQTT clients and brokers (MQTTnet 5) | .NET 8+ |
+| [MessageValidation.NatsNet](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.NatsNet/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.NatsNet.svg)](https://www.nuget.org/packages/MessageValidation.NatsNet/) | NATS subscribers (`NATS.Net` 2) | netstandard2.0, .NET 8+ |
+| [MessageValidation.AzureServiceBus](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.AzureServiceBus/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.AzureServiceBus.svg)](https://www.nuget.org/packages/MessageValidation.AzureServiceBus/) | Service Bus processors, incl. sessions | netstandard2.0, .NET 8+ |
+| [MessageValidation.AzureEventHubs](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.AzureEventHubs/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.AzureEventHubs.svg)](https://www.nuget.org/packages/MessageValidation.AzureEventHubs/) | Event Hubs processors and consumers | netstandard2.0, .NET 8+ |
+| [MessageValidation.FluentValidation](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.FluentValidation/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.FluentValidation.svg)](https://www.nuget.org/packages/MessageValidation.FluentValidation/) | Validate with FluentValidation 12 | .NET 8+ |
+| [MessageValidation.DataAnnotations](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.DataAnnotations/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.DataAnnotations.svg)](https://www.nuget.org/packages/MessageValidation.DataAnnotations/) | Validate with `System.ComponentModel.DataAnnotations` | netstandard2.0, .NET 8+ |
+| [MessageValidation.ImmediateValidations](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.ImmediateValidations/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.ImmediateValidations.svg)](https://www.nuget.org/packages/MessageValidation.ImmediateValidations/) | Source-generated, reflection-free validators | .NET 8+ |
+| [MessageValidation.OnnxRuntime](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.OnnxRuntime/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.OnnxRuntime.svg)](https://www.nuget.org/packages/MessageValidation.OnnxRuntime/) | Edge-AI anomaly scoring with a local ONNX model | netstandard2.0, .NET 8+ |
+| [MessageValidation.SparkplugB](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.SparkplugB/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.SparkplugB.svg)](https://www.nuget.org/packages/MessageValidation.SparkplugB/) | Eclipse Sparkplug B (IIoT) topic, payload and `seq` validation | netstandard2.0, .NET 8+ |
+
+## Quick start
 
 ```bash
 dotnet add package MessageValidation
 ```
 
-The core package alone is not enough for a specific transport — pick **one transport package** and **one validation package** below; both pull in the core automatically.
-
-| Package | Use it for |
-|---|---|
-| `MessageValidation` | Core pipeline — always required |
-| `MessageValidation.RabbitMQ` | RabbitMQ consumers |
-| `MessageValidation.Kafka` | Kafka consumers |
-| `MessageValidation.MqttNet` | MQTT clients and brokers |
-| `MessageValidation.NatsNet` | NATS subscribers |
-| `MessageValidation.AzureServiceBus` | Azure Service Bus processors |
-| `MessageValidation.AzureEventHubs` | Azure Event Hubs processors |
-| `MessageValidation.FluentValidation` | Validate with FluentValidation |
-| `MessageValidation.DataAnnotations` | Validate with DataAnnotations |
-| `MessageValidation.ImmediateValidations` | Validate with Immediate.Validations |
-
-For example, a Kafka consumer validated with FluentValidation:
+Or, for example, Kafka with FluentValidation:
 
 ```bash
 dotnet add package MessageValidation.Kafka
 dotnet add package MessageValidation.FluentValidation
 ```
 
-## Quick Start
-
-### 1. Define your message
+### 1. Define a message, a validator and a handler
 
 ```csharp
 public class TemperatureReading
@@ -58,11 +107,7 @@ public class TemperatureReading
     public double Value { get; set; }
     public DateTime Timestamp { get; set; }
 }
-```
 
-### 2. Implement a validator
-
-```csharp
 public class TemperatureReadingValidator : IMessageValidator<TemperatureReading>
 {
     public Task<MessageValidationResult> ValidateAsync(
@@ -81,24 +126,20 @@ public class TemperatureReadingValidator : IMessageValidator<TemperatureReading>
             : MessageValidationResult.Failure(errors));
     }
 }
-```
 
-### 3. Implement a handler
-
-```csharp
 public class TemperatureHandler : IMessageHandler<TemperatureReading>
 {
     public Task HandleAsync(
         TemperatureReading message, MessageContext context, CancellationToken ct = default)
     {
         // Only reached if validation passed
-        Console.WriteLine($"[{context.Source}] Sensor {message.SensorId}: {message.Value}°C");
+        Console.WriteLine($"[{context.Source}] Sensor {message.SensorId}: {message.Value}Â°C");
         return Task.CompletedTask;
     }
 }
 ```
 
-### 4. Implement a deserializer
+### 2. Provide a deserializer
 
 ```csharp
 using System.Text.Json;
@@ -111,7 +152,7 @@ public class JsonMessageDeserializer : IMessageDeserializer
 }
 ```
 
-### 5. Register services
+### 3. Register services
 
 ```csharp
 builder.Services.AddMessageValidation(options =>
@@ -125,272 +166,128 @@ builder.Services.AddScoped<IMessageValidator<TemperatureReading>, TemperatureRea
 builder.Services.AddMessageHandler<TemperatureReading, TemperatureHandler>();
 ```
 
-### 6. Process messages
+### 4. Feed messages in
 
-Feed messages into the pipeline from any transport:
+A transport adapter does this for you (for example `channel.UseMessageValidation(pipeline, queue)` for
+RabbitMQ). Without one, call the pipeline directly:
 
 ```csharp
 var pipeline = serviceProvider.GetRequiredService<IMessageValidationPipeline>();
 
-var context = new MessageContext
+await pipeline.ProcessAsync(new MessageContext
 {
     Source = "sensors/living-room/temperature",
     RawPayload = payloadBytes
-};
-
-await pipeline.ProcessAsync(context);
+});
 ```
 
-## Core Concepts
+## Examples
 
-### Source Mapping
+The [`examples/`](https://github.com/Romain-OD/MessageValidation/tree/main/examples) folder has one
+runnable project per package. Each sends valid and invalid messages and exits 0/1, so it doubles as
+a smoke test. `pwsh examples/run-all.ps1` runs all of them against real brokers and the Azure
+emulators in podman or docker. See the
+[examples README](https://github.com/Romain-OD/MessageValidation/blob/main/examples/README.md).
 
-Map source patterns (topics, queues, routing keys) to message types. Supports MQTT-style wildcards:
+## Core concepts
+
+### Source mapping
+
+Map sources (topics, queues, subjects, routing keys) to message types. MQTT-style wildcards are supported:
 
 | Pattern | Matches |
 |---|---|
 | `sensors/living-room/temperature` | Exact match only |
-| `sensors/+/temperature` | `sensors/kitchen/temperature`, `sensors/bedroom/temperature`, etc. |
-| `devices/#` | `devices/abc`, `devices/abc/status`, `devices/abc/status/battery`, etc. |
+| `sensors/+/temperature` | `sensors/kitchen/temperature`, `sensors/bedroom/temperature`, â€¦ |
+| `devices/#` | `devices/abc`, `devices/abc/status`, `devices/abc/status/battery`, â€¦ |
 
 ```csharp
 options.MapSource<TemperatureReading>("sensors/+/temperature");
 options.MapSource<DeviceHeartbeat>("devices/#");
 ```
 
-### Failure Behaviors
-
-Configure how validation failures are handled:
+### Failure behaviors
 
 | Behavior | Description |
 |---|---|
 | `Log` | Log the errors and drop the message (default) |
 | `DeadLetter` | Route to a dead-letter destination via `IDeadLetterHandler` |
-| `Skip` | Silently skip the message |
+| `Skip` | Silently drop the message |
 | `ThrowException` | Throw a `MessageValidationException` |
-| `Custom` | Delegate to your `IValidationFailureHandler` implementation |
+| `Custom` | Delegate to your `IValidationFailureHandler` |
 
 ```csharp
 options.DefaultFailureBehavior = FailureBehavior.Custom;
-
-// Register your custom handler
 builder.Services.AddValidationFailureHandler<MyFailureHandler>();
 ```
 
-### Dead-Letter Queue
+### Dead-letter queue
 
-When `FailureBehavior.DeadLetter` is configured, the pipeline computes a dead-letter destination from `DeadLetterPrefix + Source` and delegates to an `IDeadLetterHandler`:
+With `FailureBehavior.DeadLetter`, the pipeline computes the destination as `DeadLetterPrefix + Source`
+and hands it to your `IDeadLetterHandler`:
 
 ```csharp
 options.DefaultFailureBehavior = FailureBehavior.DeadLetter;
-options.DeadLetterPrefix = "$dead-letter/"; // default — customize as needed
+options.DeadLetterPrefix = "$dead-letter/"; // default
 
-// Register your dead-letter handler
 builder.Services.AddDeadLetterHandler<MyDeadLetterHandler>();
 ```
-
-Implement the handler to publish the failed message to your transport's dead-letter destination:
 
 ```csharp
 public class MyDeadLetterHandler : IDeadLetterHandler
 {
     public Task HandleAsync(DeadLetterContext context, CancellationToken ct = default)
     {
-        // context.Destination       → "$dead-letter/sensors/room1/temperature"
-        // context.OriginalContext    → the original MessageContext (source, payload, metadata)
-        // context.ValidationResult  → the validation errors
-        // context.Timestamp         → UTC time of the dead-letter decision
+        // context.Destination      â†’ "$dead-letter/sensors/room1/temperature"
+        // context.OriginalContext  â†’ the original MessageContext (source, payload, metadata)
+        // context.ValidationResult â†’ the validation errors
+        // context.Timestamp        â†’ UTC time of the dead-letter decision
         Console.WriteLine($"Dead-lettering to {context.Destination}");
         return Task.CompletedTask;
     }
 }
 ```
 
-**Resolution priority:** When `DeadLetter` is active, the pipeline resolves handlers in this order:
-1. `IDeadLetterHandler` — preferred (receives full `DeadLetterContext` with computed destination)
-2. `IValidationFailureHandler` — backward-compatible fallback
-3. Log warning — graceful degradation if no handler is registered
+Handler resolution order: `IDeadLetterHandler`, then `IValidationFailureHandler` (backward-compatible
+fallback), then a logged warning if neither is registered.
 
 ### Abstractions
 
 | Interface | Purpose |
 |---|---|
-| `IMessageValidationPipeline` | Core pipeline contract (mockable) |
+| `IMessageValidationPipeline` | Pipeline entry point (mockable) |
 | `IMessageValidator<T>` | Validates a deserialized message |
-| `IMessageHandler<T>` | Handles a validated message |
+| `IMessageHandler<T>` | Handles a valid message |
 | `IMessageDeserializer` | Converts raw bytes to a typed object |
 | `IValidationFailureHandler` | Custom logic when validation fails |
-| `IDeadLetterHandler` | Handles dead-lettered messages (receives `DeadLetterContext`) |
-| `IMessageMiddleware` | Composable pipeline stage (v2.0+) — see [Middleware pipeline](#middleware-pipeline-v20) |
+| `IDeadLetterHandler` | Handles dead-lettered messages (`DeadLetterContext`) |
+| `IMessageMiddleware` | Composable pipeline stage |
 
-## Testing
+## Middleware pipeline
 
-Run the unit and in-process integration tests:
-
-```bash
-dotnet test MessageValidation.slnx --filter "Category!=Integration"
-```
-
-The transport integration suite requires a running Docker engine and starts
-RabbitMQ, Kafka, Mosquitto, NATS, Azure Service Bus, and Azure Event Hubs with
-Testcontainers:
-
-```bash
-dotnet test MessageValidation.IntegrationTests/MessageValidation.IntegrationTests.csproj --filter "Category=Integration"
-```
-
-The Azure emulator tests set `ACCEPT_EULA=Y` inside the required Service Bus,
-Event Hubs, and SQL Server containers. Running them accepts the applicable
-Microsoft container license terms.
-
-## Architecture
-
-The core library is **transport-agnostic** and **validation-framework-agnostic**. It defines contracts and a pipeline — adapters bring the implementations.
-
-```
-MessageValidation-Project/
-├── MessageValidation/                          ← Core pipeline (zero opinion)
-│   ├── Abstractions/
-│   │   ├── IMessageValidationPipeline.cs          IMessageValidationPipeline
-│   │   ├── IMessageValidator.cs                  IMessageValidator<T>
-│   │   ├── IMessageHandler.cs                    IMessageHandler<T>
-│   │   ├── IMessageDeserializer.cs               IMessageDeserializer
-│   │   ├── IValidationFailureHandler.cs          IValidationFailureHandler
-│   │   └── IDeadLetterHandler.cs                 IDeadLetterHandler
-│   ├── Configuration/
-│   │   ├── FailureBehavior.cs                    Log | DeadLetter | Skip | Throw | Custom
-│   │   └── MessageValidationOptions.cs           Source-to-type mapping + wildcards
-│   ├── Diagnostics/
-│   │   └── MessageValidationMetrics.cs           System.Diagnostics.Metrics counters
-│   ├── Models/
-│   │   ├── MessageContext.cs                     Protocol-agnostic envelope
-│   │   ├── MessageValidationResult.cs            Validation outcome
-│   │   ├── MessageValidationError.cs             Single error record
-│   │   └── DeadLetterContext.cs                  Dead-letter envelope (destination, errors, timestamp)
-│   ├── Pipeline/
-│   │   ├── MessageValidationPipeline.cs          Builds + invokes the middleware chain
-│   │   ├── MessageDelegate.cs                    (ctx, ct) => Task
-│   │   ├── IMessageMiddleware.cs                 Middleware contract
-│   │   ├── IMessagePipelineBuilder.cs            Use / UseMiddleware<T> / Map / Build
-│   │   ├── MessagePipelineBuilder.cs             Default builder implementation
-│   │   ├── MessageValidationException.cs         Thrown on FailureBehavior.ThrowException
-│   │   └── Middleware/                           Built-in stages (Metrics, TypeResolution,
-│   │                                              Deserialization, Validation,
-│   │                                              FailureHandling, HandlerDispatch)
-│   └── DependencyInjection/
-│       └── ServiceCollectionExtensions.cs        AddMessageValidation(), AddMessageHandler<,>(), AddDeadLetterHandler<>()
-│
-├── MessageValidation.DataAnnotations/          ← Validation adapter (DataAnnotations)
-│   ├── DataAnnotationsMessageValidator.cs        Bridges DataAnnotations → IMessageValidator<T>
-│   └── DependencyInjection/
-│       └── ServiceCollectionExtensions.cs        AddMessageDataAnnotationsValidation()
-│
-├── MessageValidation.FluentValidation/         ← Validation adapter (FluentValidation)
-│   ├── FluentValidationMessageValidator.cs       Bridges IValidator<T> → IMessageValidator<T>
-│   └── DependencyInjection/
-│       └── ServiceCollectionExtensions.cs        AddMessageFluentValidation()
-│
-├── MessageValidation.MqttNet/                  ← Transport adapter (MQTTnet)
-│   ├── MqttClientExtensions.cs                   IMqttClient.UseMessageValidation()
-│   ├── MqttServerExtensions.cs                   MqttServer.UseMessageValidation()
-│   └── DependencyInjection/
-│       └── ServiceCollectionExtensions.cs        AddMqttNetMessageValidation()
-│
-├── MessageValidation.RabbitMQ/                 ← Transport adapter (RabbitMQ.Client)
-│   ├── RabbitMqChannelExtensions.cs              IChannel.UseMessageValidation()
-│   └── DependencyInjection/
-│       └── ServiceCollectionExtensions.cs        AddRabbitMqMessageValidation()
-│
-├── MessageValidation.Kafka/                    ← Transport adapter (Confluent.Kafka)
-│   ├── KafkaConsumerExtensions.cs                IConsumer<string, byte[]>.StartConsuming()
-│   └── DependencyInjection/
-│       └── ServiceCollectionExtensions.cs        AddKafkaMessageValidation()
-│
-├── MessageValidation.AzureServiceBus/          ← Transport adapter (Azure.Messaging.ServiceBus)
-│   ├── ServiceBusProcessorExtensions.cs          ServiceBusProcessor.UseMessageValidation()
-│   └── DependencyInjection/
-│       └── ServiceCollectionExtensions.cs        AddAzureServiceBusMessageValidation()
-│
-├── MessageValidation.AzureEventHubs/           ← Transport adapter (Azure.Messaging.EventHubs)
-│   ├── EventProcessorClientExtensions.cs         EventProcessorClient.UseMessageValidation()
-│   ├── EventHubConsumerClientExtensions.cs       EventHubConsumerClient.StartConsuming()
-│   ├── EventDataContextFactory.cs                EventData → MessageContext
-│   └── DependencyInjection/
-│       └── ServiceCollectionExtensions.cs        AddAzureEventHubsMessageValidation()
-│
-├── MessageValidation.NatsNet/                  ← Transport adapter (NATS.Net)
-│   ├── NatsConnectionExtensions.cs               INatsConnection.SubscribeWithMessageValidationAsync()
-│   └── DependencyInjection/
-│       └── ServiceCollectionExtensions.cs        AddNatsNetMessageValidation()
-│
-├── MessageValidation.OnnxRuntime/              ← Validation adapter (ONNX Runtime, edge AI)
-│   ├── OnnxMessageValidator.cs                   ONNX anomaly score → IMessageValidator<T>
-│   └── DependencyInjection/
-│       └── ServiceCollectionExtensions.cs        AddMessageOnnxValidation<T>()
-│
-├── MessageValidation.SparkplugB/               ← Validation adapter (Eclipse Sparkplug B, IIoT)
-│   ├── Proto/sparkplug_b.proto                   Eclipse Tahu schema (EPL-2.0)
-│   ├── SparkplugTopic.cs                         spBv1.0 topic parser
-│   ├── SparkplugBMiddleware.cs                   UseSparkplugB(): topic + protobuf → SparkplugBMessage
-│   ├── SparkplugBValidator.cs                    Required fields, DataTypes, seq/bdSeq tracking
-│   └── DependencyInjection/
-│       └── ServiceCollectionExtensions.cs        AddSparkplugBValidation()
-│
-├── examples/
-│   ├── MessageValidation.*.Example/            ← One runnable example per NuGet package
-│   └── compose.yaml, run-all.ps1               ← Run them all in podman/docker (see examples/README.md)
-│
-└── README.md
-```
-
-### Pipeline flow
-
-```mermaid
-flowchart LR
-    Transport["🔌 Transport <br/> (MQTTnet, RabbitMQ,<br/> Kafka…)"]
-    Deserializer["📦 IMessageDeserializer <br/> bytes → object"]
-    Validator["✅ IMessageValidator&lt;T&gt; <br/> (FluentValidation,<br/> DataAnnotations…)"]
-    Handler["⚡ IMessageHandler&lt;T&gt; <br/> (only if valid)"]
-    Failure["⚠️ Failure Handler <br/> Log / Skip / Throw / Custom"]
-    DeadLetter["💀 IDeadLetterHandler <br/> DeadLetterContext → <br/> transport DLQ"]
-
-    Transport -->|raw bytes| Deserializer
-    Deserializer -->|typed message| Validator
-    Validator -->|valid| Handler
-    Validator -->|invalid| Failure
-    Validator -->|invalid + DeadLetter| DeadLetter
-```
-
-## Middleware pipeline (v2.0+)
-
-Starting with v2.0, the pipeline is composed of **middleware** — mirroring the
-ASP.NET Core `IApplicationBuilder` shape. The default stack (metrics →
-type resolution → deserialization → validation → failure handling → handler
-dispatch) is registered automatically, and you can insert your own stages with
-`Use`, `UseMiddleware<T>`, or branch with `Map`.
-
-### Custom inline middleware
+The pipeline is a chain of middleware, shaped like ASP.NET Core's `IApplicationBuilder`. The default
+stack (metrics â†’ type resolution â†’ deserialization â†’ validation â†’ failure handling â†’ handler
+dispatch) is added by `MessageValidationPipeline.ConfigureDefaults`. Add your own stages around it
+with `Use`, `UseMiddleware<T>` or `Map`.
 
 ```csharp
 services.AddMessageValidation(
-    options =>
-    {
-        options.MapSource<TemperatureReading>("sensors/+/temperature");
-    },
+    options => options.MapSource<TemperatureReading>("sensors/+/temperature"),
     pipeline =>
     {
-        // Log every message before the built-in stages run
+        // Inline middleware
         pipeline.Use(next => async (ctx, ct) =>
         {
             Console.WriteLine($"[in] {ctx.Source} ({ctx.RawPayload.Length} bytes)");
             await next(ctx, ct);
         });
 
+        // Strongly-typed middleware, resolved from DI
+        pipeline.UseMiddleware<CorrelationIdMiddleware>();
+
         MessageValidationPipeline.ConfigureDefaults(pipeline);
     });
 ```
-
-### Strongly-typed middleware
 
 ```csharp
 public sealed class CorrelationIdMiddleware(ILogger<CorrelationIdMiddleware> logger)
@@ -403,17 +300,10 @@ public sealed class CorrelationIdMiddleware(ILogger<CorrelationIdMiddleware> log
             await next(ctx, ct);
     }
 }
-
-services.AddMessageValidation(
-    options => options.MapSource<TemperatureReading>("sensors/+/temperature"),
-    pipeline =>
-    {
-        pipeline.UseMiddleware<CorrelationIdMiddleware>();
-        MessageValidationPipeline.ConfigureDefaults(pipeline);
-    });
 ```
 
-### Branching with `Map`
+`Map` runs a branch and **skips the rest of the outer pipeline** when the predicate matches, like
+`IApplicationBuilder.Map`:
 
 ```csharp
 pipeline.Map(
@@ -424,36 +314,15 @@ pipeline.Map(
         MessageValidationPipeline.ConfigureDefaults(auditBranch);
     });
 
-// Non-"audit/..." messages fall through to the outer pipeline
+// Other messages fall through to the outer pipeline
 MessageValidationPipeline.ConfigureDefaults(pipeline);
 ```
 
-`Map` executes the branch and **skips the remainder of the outer pipeline**
-when the predicate returns `true`, just like `IApplicationBuilder.Map`.
+## Edge AI and Native AOT
 
-## Adapter Packages
-
-| Package | Role | Status | Docs |
-|---|---|---|---|
-| `MessageValidation` | Core pipeline & abstractions | ✅ Available | _this file_ |
-| `MessageValidation.FluentValidation` | FluentValidation adapter | ✅ Available | [README](MessageValidation.FluentValidation/README.md) |
-| `MessageValidation.MqttNet` | MQTTnet transport hook | ✅ Available | [README](MessageValidation.MqttNet/README.md) |
-| `MessageValidation.DataAnnotations` | DataAnnotations adapter | ✅ Available | [README](MessageValidation.DataAnnotations/README.md) |
-| `MessageValidation.RabbitMQ` | RabbitMQ transport hook | ✅ Available | [README](MessageValidation.RabbitMQ/README.md) |
-| `MessageValidation.Kafka` | Kafka transport hook (Confluent) | ✅ Available | [README](MessageValidation.Kafka/README.md) |
-| `MessageValidation.AzureServiceBus` | Azure Service Bus transport hook | ✅ Available | [README](MessageValidation.AzureServiceBus/README.md) |
-| `MessageValidation.AzureEventHubs` | Azure Event Hubs transport hook | ✅ Available | [README](MessageValidation.AzureEventHubs/README.md) |
-| `MessageValidation.NatsNet` | NATS transport hook (NATS.Net) | ✅ Available | [README](MessageValidation.NatsNet/README.md) |
-| `MessageValidation.ImmediateValidations` | Immediate.Validations adapter | ✅ Available | [README](MessageValidation.ImmediateValidations/README.md) |
-| `MessageValidation.OnnxRuntime` | Edge-AI validator (local ONNX anomaly model) | ✅ Available | [README](MessageValidation.OnnxRuntime/README.md) |
-| `MessageValidation.SparkplugB` | Eclipse Sparkplug B (IIoT) topic, payload & seq validator | ✅ Available | [README](MessageValidation.SparkplugB/README.md) |
-
-## Edge AI & Native AOT (v2.2+)
-
-The core package is trim- and Native AOT-compatible (`IsAotCompatible`), so it fits small,
-fast-starting binaries on ARM64 edge devices (Raspberry Pi, Jetson, IoT Edge modules). Types
-registered with `MapSource<T>` are dispatched without reflection. Use a source-generated
-JSON deserializer:
+On .NET 8+, the core package is trim- and Native AOT-compatible, so it fits small, fast-starting
+binaries on ARM64 edge devices (Raspberry Pi, Jetson, IoT Edge modules). Types registered with
+`MapSource<T>` are dispatched without reflection. Use a source-generated JSON deserializer:
 
 ```csharp
 [JsonSerializable(typeof(TemperatureReading))]
@@ -470,34 +339,51 @@ public sealed class SourceGenDeserializer : IMessageDeserializer
 dotnet publish -c Release -r linux-arm64 -p:PublishAot=true
 ```
 
-Pair it with `MessageValidation.OnnxRuntime` to reject anomalous sensor readings on-device:
+Add `MessageValidation.OnnxRuntime` to reject anomalous sensor readings on the device:
 
 ```csharp
 services.AddMessageOnnxValidation<TemperatureReading>(
     "models/temperature-anomaly.onnx", r => [(float)r.Value], threshold: 0.8f);
 ```
 
-## Roadmap
+## Building and testing
 
-- **v0.1** — Core pipeline, abstractions, DI integration, wildcard matching, FluentValidation adapter, MQTTnet transport adapter
-- **v0.2** — DataAnnotations adapter, `System.Diagnostics.Metrics` observability
-- **v0.3** — Dead-letter queue support (`IDeadLetterHandler`, `DeadLetterContext`, dead-letter metrics, backward-compatible fallback)
-- **v1.0** — RabbitMQ & Kafka adapters
-- **v1.1** — Azure Service Bus adapter (`ServiceBusProcessor` / `ServiceBusSessionProcessor`, passwordless auth)
-- **v1.2** — Azure Event Hubs adapter (`EventProcessorClient` / `EventHubConsumerClient`, passwordless auth)
-- **v2.0** — Middleware-style pipeline (`Use`, `Map`, `IMessageMiddleware`), NATS adapter ✅
-- **v2.2** — Native AOT / trim-safe core, ONNX Runtime edge-AI validator ✅
+```bash
+dotnet test MessageValidation.slnx --filter "Category!=Integration"
+```
 
-## Requirements
+The transport integration suite needs a Docker engine. It starts RabbitMQ, Kafka, Mosquitto, NATS,
+Azure Service Bus and Azure Event Hubs with Testcontainers:
 
-- .NET 8.0+ (targets `net8.0` and `net10.0`)
+```bash
+dotnet test MessageValidation.IntegrationTests/MessageValidation.IntegrationTests.csproj --filter "Category=Integration"
+```
+
+The Azure emulator tests set `ACCEPT_EULA=Y` on the Service Bus, Event Hubs and SQL Server
+containers; running them accepts the applicable Microsoft container license terms.
+
+## Release history
+
+All packages are versioned and released together. See the
+[CHANGELOG](https://github.com/Romain-OD/MessageValidation/blob/main/CHANGELOG.md) for details.
+
+- **2.3** â€” `netstandard2.0` target: .NET Framework 4.6.2+, .NET Core 2.0+, Mono, Xamarin, Unity
+- **2.2** â€” Native AOT / trim-safe core, ONNX Runtime edge-AI validator, Sparkplug B validator
+- **2.1** â€” Immediate.Validations adapter
+- **2.0** â€” Middleware pipeline (`Use`, `Map`, `IMessageMiddleware`), NATS adapter
+- **1.x** â€” RabbitMQ, Kafka, Azure Service Bus and Azure Event Hubs adapters
+- **0.x** â€” Core pipeline, wildcards, FluentValidation, DataAnnotations, MQTTnet, metrics, dead-letter support
+
+## Contributing
+
+Issues and pull requests are welcome on
+[GitHub](https://github.com/Romain-OD/MessageValidation). Please run the unit tests before opening
+a PR, and add a line under `[Unreleased]` in the CHANGELOG for user-visible changes.
 
 ## Author
 
-- Romain OD
-- [@romainod](www.linkedin.com/in/romain-od) | [GitHub](www.github.com/romain-od)
-- [🌐 www.devskillsunlock.com](www.devskillsunlock.com)
+Romain OD Â· [LinkedIn](https://www.linkedin.com/in/romain-od) Â· [GitHub](https://github.com/Romain-OD) Â· [devskillsunlock.com](https://www.devskillsunlock.com)
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/Romain-OD/MessageValidation/blob/main/LICENSE)
