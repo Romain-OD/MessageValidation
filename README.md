@@ -87,6 +87,53 @@ Install the core plus **one transport** and **one validator**. Each adapter pull
 | [MessageValidation.OnnxRuntime](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.OnnxRuntime/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.OnnxRuntime.svg)](https://www.nuget.org/packages/MessageValidation.OnnxRuntime/) | Edge-AI anomaly scoring with a local ONNX model | netstandard2.0, .NET 8+ |
 | [MessageValidation.SparkplugB](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.SparkplugB/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.SparkplugB.svg)](https://www.nuget.org/packages/MessageValidation.SparkplugB/) | Eclipse Sparkplug B (IIoT) topic, payload and `seq` validation | netstandard2.0, .NET 8+ |
 
+## MCP tool validation
+
+Install `MessageValidation.Mcp` and register validators for the tools you want
+to protect:
+
+```bash
+dotnet add package MessageValidation.Mcp
+```
+
+```csharp
+using MessageValidation;
+using MessageValidation.Mcp;
+using Microsoft.Extensions.DependencyInjection;
+using ModelContextProtocol.Server;
+
+var services = new ServiceCollection();
+services.AddSingleton<IMessageValidator<CreateOrderArguments>, CreateOrderValidator>();
+
+services.AddMessageValidationMcp(options =>
+    options.MapTool<CreateOrderArguments>("create_order"))
+    .WithTools<CreateOrderTools>()
+    .WithStdioServerTransport();
+
+await using var provider = services.BuildServiceProvider();
+await provider.GetRequiredService<McpServer>().RunAsync();
+```
+
+Mapped tools reject invalid arguments by default with a compact, structured
+`isError: true` response. Set a global or per-tool `ValidationMode.Audit` to log
+rule identifiers and continue execution. Tool schemas include supported
+DataAnnotations constraints; unknown properties are rejected unless explicitly
+allowed for that tool. See the [MCP sample](examples/MessageValidation.Mcp.Sample)
+and [package guide](MessageValidation.Mcp/README.md).
+
+```text
+MCP client
+    |
+    +-- tools/list --> JSON Schema enriched from mapped argument constraints
+    |
+    +-- tools/call --> deserialize --> IMessageValidator<T>
+                               |             |
+                               |        Strict: structured error
+                               |        Audit: log, then continue
+                               v
+                            tool handler --> optional response validator --> MCP result
+```
+
 ## Quick start
 
 ```bash

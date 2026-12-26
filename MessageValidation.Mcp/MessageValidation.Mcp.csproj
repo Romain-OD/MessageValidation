@@ -2,8 +2,8 @@
   <PropertyGroup>
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
     <PackageId>MessageValidation.Mcp</PackageId>
-    <Description>MCP tools/call validation filter for MessageValidation.</Description>
-    <PackageTags>mcp;validation;message-validation;middleware</PackageTags>
+    <Description>MCP tool argument, response, and schema validation for MessageValidation.</Description>
+    <PackageTags>mcp;validation;message-validation;middleware;json-schema</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\MessageValidation\MessageValidation.csproj" />
