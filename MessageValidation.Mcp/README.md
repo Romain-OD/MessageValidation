@@ -5,8 +5,10 @@ Validate MCP tool arguments before the tool executes:
 ```csharp
 using MessageValidation;
 using MessageValidation.Mcp;
+using ModelContextProtocol.Server;
 
 services.AddScoped<IMessageValidator<CreateOrderArguments>, CreateOrderValidator>();
+services.Configure<McpServerOptions>(options => options.ScopeRequests = true);
 services.AddMcpServer()
     .WithTools<OrderTools>()
     .WithMessageValidation(options => options.MapTool<CreateOrderArguments>("create_order"));

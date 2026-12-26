@@ -28,15 +28,7 @@ public static class McpServerBuilderExtensions
 
             var services = request.Services ?? throw new InvalidOperationException("Request services are required for tool validation.");
             using var document = JsonSerializer.SerializeToDocument(request.Params.Arguments ?? new Dictionary<string, JsonElement>());
-            MessageValidationResult result;
-            try
-            {
-                result = await validate(services, document, ct).ConfigureAwait(false);
-            }
-            catch (JsonException)
-            {
-                return Error("Invalid tool arguments.");
-            }
+            var result = await validate(services, document, ct).ConfigureAwait(false);
 
             if (!result.IsValid)
                 return Error(string.Join("\n", result.Errors.Select(error =>

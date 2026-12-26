@@ -24,10 +24,19 @@ public sealed class McpValidationOptions
         Mappings.Add(toolName, async (services, document, ct) =>
         {
             var validator = services.GetRequiredService<IMessageValidator<TArguments>>();
-            var arguments = typeof(TArguments) == typeof(JsonDocument)
-                ? (TArguments)(object)document
-                : document.RootElement.Deserialize<TArguments>(options)
-                    ?? throw new JsonException("Tool arguments cannot be null.");
+            TArguments arguments;
+            try
+            {
+                arguments = typeof(TArguments) == typeof(JsonDocument)
+                    ? (TArguments)(object)document
+                    : document.RootElement.Deserialize<TArguments>(options)
+                        ?? throw new JsonException("Tool arguments cannot be null.");
+            }
+            catch (JsonException)
+            {
+                return MessageValidationResult.Failure([new("", "Invalid tool arguments.")]);
+            }
+
             return await validator.ValidateAsync(arguments, ct).ConfigureAwait(false);
         });
         return this;

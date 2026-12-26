@@ -1,7 +1,9 @@
 using System.Text.Json;
+using System.IO.Pipelines;
 using MessageValidation.Mcp;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using NSubstitute;
@@ -10,6 +12,41 @@ namespace MessageValidation.Mcp.Tests;
 
 public class McpValidationTests
 {
+    [Fact]
+    public async Task McpServerRejectsInvalidCallsBeforeExecutingTool()
+    {
+        var clientToServer = new Pipe();
+        var serverToClient = new Pipe();
+        var calls = 0;
+        var services = new ServiceCollection();
+        services.AddScoped<IMessageValidator<Arguments>, ArgumentsValidator>();
+        services.Configure<McpServerOptions>(options => options.ScopeRequests = true);
+        services.AddMcpServer()
+            .WithStreamServerTransport(clientToServer.Reader.AsStream(), serverToClient.Writer.AsStream())
+            .WithTools([McpServerTool.Create((int quantity) => { Interlocked.Increment(ref calls); return quantity; }, new() { Name = "order" })])
+            .WithMessageValidation(o => o.MapTool<Arguments>("order"));
+        await using var provider = services.BuildServiceProvider(validateScopes: true);
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        var serverTask = provider.GetRequiredService<McpServer>().RunAsync(cts.Token);
+        try
+        {
+            await using var client = await McpClient.CreateAsync(
+                new StreamClientTransport(clientToServer.Writer.AsStream(), serverToClient.Reader.AsStream()),
+                cancellationToken: cts.Token);
+            var invalid = await client.CallToolAsync("order", new Dictionary<string, object?> { ["quantity"] = 0 }, cancellationToken: cts.Token);
+            Assert.True(invalid.IsError);
+            Assert.Equal(0, calls);
+            var valid = await client.CallToolAsync("order", new Dictionary<string, object?> { ["quantity"] = 1 }, cancellationToken: cts.Token);
+            Assert.NotEqual(true, valid.IsError);
+            Assert.Equal(1, calls);
+        }
+        finally
+        {
+            cts.Cancel();
+            await serverTask;
+        }
+    }
+
     [Fact]
     public async Task InvalidArgumentsReturnErrorsWithoutInvokingHandler()
     {
@@ -93,6 +130,63 @@ public class McpValidationTests
     }
 
     [Fact]
+    public async Task EachMappedToolResolvesItsOwnValidator()
+    {
+        var raw = Substitute.For<IMessageValidator<JsonDocument>>();
+        raw.ValidateAsync(Arg.Any<JsonDocument>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(MessageValidationResult.Success()));
+        var services = new ServiceCollection();
+        services.AddSingleton(raw);
+        services.AddScoped<IMessageValidator<Arguments>, ArgumentsValidator>();
+        services.AddMcpServer().WithMessageValidation(o =>
+            o.MapTool<Arguments>("order").MapTool<JsonDocument>("raw"));
+        using var provider = services.BuildServiceProvider();
+        var calls = 0;
+        var handler = CreateHandler(provider, () => Interlocked.Increment(ref calls));
+
+        Assert.True((await handler(Request(provider, "order", """{"quantity":0}"""), default)).IsError);
+        Assert.NotEqual(true, (await handler(Request(provider, "raw", """{"quantity":0}"""), default)).IsError);
+        await raw.Received(1).ValidateAsync(Arg.Any<JsonDocument>(), Arg.Any<CancellationToken>());
+        Assert.Equal(1, calls);
+    }
+
+    [Fact]
+    public async Task CancellationPreventsHandlerExecution()
+    {
+        var services = new ServiceCollection();
+        services.AddScoped<IMessageValidator<Arguments>, ArgumentsValidator>();
+        services.AddMcpServer().WithMessageValidation(o => o.MapTool<Arguments>("order"));
+        using var provider = services.BuildServiceProvider();
+        var calls = 0;
+        var handler = CreateHandler(provider, () => Interlocked.Increment(ref calls));
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
+            await handler(Request(provider, "order", """{"quantity":1}"""), cts.Token));
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
+    public async Task ValidatorExceptionsPropagateWithoutExecutingHandler()
+    {
+        var validator = Substitute.For<IMessageValidator<Arguments>>();
+        validator.ValidateAsync(Arg.Any<Arguments>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<MessageValidationResult>(new JsonException("Validator failed.")));
+        var services = new ServiceCollection();
+        services.AddSingleton(validator);
+        services.AddMcpServer().WithMessageValidation(o => o.MapTool<Arguments>("order"));
+        using var provider = services.BuildServiceProvider();
+        var calls = 0;
+        var handler = CreateHandler(provider, () => Interlocked.Increment(ref calls));
+
+        var error = await Assert.ThrowsAsync<JsonException>(async () =>
+            await handler(Request(provider, "order", """{"quantity":1}"""), default));
+        Assert.Equal("Validator failed.", error.Message);
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
     public async Task ConcurrentCallsKeepArgumentsAndScopesSeparate()
     {
         var services = new ServiceCollection();
@@ -145,9 +239,13 @@ public class McpValidationTests
 
     public sealed class ArgumentsValidator : IMessageValidator<Arguments>
     {
-        public Task<MessageValidationResult> ValidateAsync(Arguments message, CancellationToken ct = default) =>
-            Task.FromResult(message.Quantity > 0
+        public async Task<MessageValidationResult> ValidateAsync(Arguments message, CancellationToken ct = default)
+        {
+            await Task.Yield();
+            ct.ThrowIfCancellationRequested();
+            return message.Quantity > 0
                 ? MessageValidationResult.Success()
-                : MessageValidationResult.Failure([new("quantity", "Must be positive.")]));
+                : MessageValidationResult.Failure([new("quantity", "Must be positive.")]);
+        }
     }
 }
