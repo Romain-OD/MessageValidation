@@ -7,6 +7,7 @@
     <Project Path="examples/MessageValidation.FluentValidation.Example/MessageValidation.FluentValidation.Example.csproj" />
     <Project Path="examples/MessageValidation.ImmediateValidations.Example/MessageValidation.ImmediateValidations.Example.csproj" />
     <Project Path="examples/MessageValidation.Kafka.Example/MessageValidation.Kafka.Example.csproj" />
+    <Project Path="examples/MessageValidation.Mcp.Sample/MessageValidation.Mcp.Sample.csproj" />
     <Project Path="examples/MessageValidation.MqttNet.Example/MessageValidation.MqttNet.Example.csproj" />
     <Project Path="examples/MessageValidation.NatsNet.Example/MessageValidation.NatsNet.Example.csproj" />
     <Project Path="examples/MessageValidation.OnnxRuntime.Example/MessageValidation.OnnxRuntime.Example.csproj" />

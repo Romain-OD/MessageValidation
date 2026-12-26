@@ -8,6 +8,7 @@ One runnable project per NuGet package. Each one sends 2 to 5 valid and 1 to 3 i
 | MessageValidation.DataAnnotations | [DataAnnotations.Example](MessageValidation.DataAnnotations.Example) | none |
 | MessageValidation.FluentValidation | [FluentValidation.Example](MessageValidation.FluentValidation.Example) | none |
 | MessageValidation.ImmediateValidations | [ImmediateValidations.Example](MessageValidation.ImmediateValidations.Example) | none |
+| MessageValidation.Mcp | [Mcp.Sample](MessageValidation.Mcp.Sample) — stdio MCP server, strict and audit validation | none |
 | MessageValidation.OnnxRuntime | [OnnxRuntime.Example](MessageValidation.OnnxRuntime.Example): anomaly score from an ONNX model | none |
 | MessageValidation.MqttNet | [MqttNet.Example](MessageValidation.MqttNet.Example) | Mosquitto |
 | MessageValidation.SparkplugB | [SparkplugB.Example](MessageValidation.SparkplugB.Example): simulated edge node | Mosquitto |
