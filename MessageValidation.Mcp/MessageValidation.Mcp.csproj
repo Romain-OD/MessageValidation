@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <PackageId>MessageValidation.Mcp</PackageId>
+    <Description>MCP tools/call validation filter for MessageValidation.</Description>
+    <PackageTags>mcp;validation;message-validation;middleware</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MessageValidation\MessageValidation.csproj" />
+    <PackageReference Include="ModelContextProtocol" />
+    <PackageReference Include="System.Text.Json" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include="..\MessageValidation-logo.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

@@ -1,4 +1,4 @@
-﻿<Solution>
+<Solution>
   <Folder Name="/Examples/">
     <Project Path="examples/MessageValidation.AzureEventHubs.Example/MessageValidation.AzureEventHubs.Example.csproj" />
     <Project Path="examples/MessageValidation.AzureServiceBus.Example/MessageValidation.AzureServiceBus.Example.csproj" />
@@ -30,6 +30,8 @@
   <Project Path="MessageValidation.IntegrationTests/MessageValidation.IntegrationTests.csproj" />
   <Project Path="MessageValidation.Kafka.Tests/MessageValidation.Kafka.Tests.csproj" Id="2d6fb793-75aa-4499-b697-bb5cb7f4f152" />
   <Project Path="MessageValidation.Kafka/MessageValidation.Kafka.csproj" Id="b186e3db-81e3-4d66-9e68-a1c2d51e083a" />
+  <Project Path="MessageValidation.Mcp.Tests/MessageValidation.Mcp.Tests.csproj" />
+  <Project Path="MessageValidation.Mcp/MessageValidation.Mcp.csproj" />
   <Project Path="MessageValidation.MqttNet.Tests/MessageValidation.MqttNet.Tests.csproj" />
   <Project Path="MessageValidation.MqttNet/MessageValidation.MqttNet.csproj" />
   <Project Path="MessageValidation.NatsNet.Tests/MessageValidation.NatsNet.Tests.csproj" />
