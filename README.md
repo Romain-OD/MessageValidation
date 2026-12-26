@@ -60,7 +60,8 @@ Packages ship `netstandard2.0`, `net8.0` and `net10.0` assets, so they run on:
 | Mono / Xamarin / Unity | any version implementing .NET Standard 2.0 |
 
 Some adapters follow their dependency and require **.NET 8+**: `MessageValidation.FluentValidation`
-(FluentValidation 12), `MessageValidation.ImmediateValidations` and `MessageValidation.MqttNet`.
+(FluentValidation 12), `MessageValidation.ImmediateValidations`, `MessageValidation.MqttNet`
+and `MessageValidation.Mcp`.
 See the [packages table](#packages) for each package.
 
 Native AOT and trimming apply to .NET 8+. The samples below use modern C# syntax; on .NET Framework
@@ -76,6 +77,7 @@ Install the core plus **one transport** and **one validator**. Each adapter pull
 | [MessageValidation.RabbitMQ](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.RabbitMQ/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.RabbitMQ.svg)](https://www.nuget.org/packages/MessageValidation.RabbitMQ/) | RabbitMQ consumers (`RabbitMQ.Client` 7) | netstandard2.0, .NET 8+ |
 | [MessageValidation.Kafka](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.Kafka/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.Kafka.svg)](https://www.nuget.org/packages/MessageValidation.Kafka/) | Kafka consumers (`Confluent.Kafka`) | netstandard2.0, .NET 8+ |
 | [MessageValidation.MqttNet](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.MqttNet/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.MqttNet.svg)](https://www.nuget.org/packages/MessageValidation.MqttNet/) | MQTT clients and brokers (MQTTnet 5) | .NET 8+ |
+| [MessageValidation.Mcp](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.Mcp/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.Mcp.svg)](https://www.nuget.org/packages/MessageValidation.Mcp/) | MCP tool argument validation | .NET 8+ |
 | [MessageValidation.NatsNet](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.NatsNet/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.NatsNet.svg)](https://www.nuget.org/packages/MessageValidation.NatsNet/) | NATS subscribers (`NATS.Net` 2) | netstandard2.0, .NET 8+ |
 | [MessageValidation.AzureServiceBus](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.AzureServiceBus/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.AzureServiceBus.svg)](https://www.nuget.org/packages/MessageValidation.AzureServiceBus/) | Service Bus processors, incl. sessions | netstandard2.0, .NET 8+ |
 | [MessageValidation.AzureEventHubs](https://github.com/Romain-OD/MessageValidation/blob/main/MessageValidation.AzureEventHubs/README.md) | [![NuGet](https://img.shields.io/nuget/v/MessageValidation.AzureEventHubs.svg)](https://www.nuget.org/packages/MessageValidation.AzureEventHubs/) | Event Hubs processors and consumers | netstandard2.0, .NET 8+ |
